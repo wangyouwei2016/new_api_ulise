@@ -27,6 +27,10 @@ export const CONSOLE_NOIR_THEME = {
   hideBrandVersion: true,
   /** Default gateway endpoint shown on the homepage and client config snippets. */
   gatewayUrl: 'https://api.weigeai.com',
+  /** Documentation site URL used for Docs buttons and guide links. */
+  docsUrl: 'https://doc.weigeai.com',
+  /** Base URL hosting one-click install scripts under /install/. */
+  installBaseUrl: 'https://doc.weigeai.com',
   /** Default display & color mode for first-time visitors. */
   defaultThemeMode: 'light' as const,
   defaultCrtEnabled: false,

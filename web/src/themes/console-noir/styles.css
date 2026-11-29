@@ -81,6 +81,10 @@ For commercial licensing, please contact support@quantumnous.com
   --cn-warn-soft: rgb(227 168 70 / 0.14);
 }
 
+.dark .theme-console-noir img[src$='brand-logo-mark.svg'] {
+  filter: invert(1);
+}
+
 /* Header refinement when rendered inside the Console Noir homepage */
 .theme-console-noir > header {
   border-bottom: 1px solid var(--cn-line);

@@ -118,6 +118,10 @@ describe('ConsoleNoirHome theme', () => {
     const heading = screen.getByRole('heading', { level: 1 })
     expect(heading).toHaveTextContent('Unified API Gateway for')
     expect(heading).toHaveTextContent('Vast Range of AI Models')
+    expect(heading.querySelector('br')).toBeNull()
+    expect(
+      screen.getByRole('link', { name: 'Three ways to connect your clients' })
+    ).toHaveAttribute('href', '#install-methods')
 
     expect(
       screen.getByRole('heading', {
@@ -191,22 +195,22 @@ describe('ConsoleNoirHome theme', () => {
     // Method 02: One-click script defaults to macOS / Linux and switches to Windows
     expect(
       screen.getByText(
-        'curl -fsSL https://api.weigeai.com/install/claude-code.sh | bash'
+        'curl -fsSL https://doc.weigeai.com/install/claude-code.sh | bash'
       )
     ).toBeInTheDocument()
     expect(
-      screen.getByText('curl -fsSL https://api.weigeai.com/install/codex.sh | bash')
+      screen.getByText('curl -fsSL https://doc.weigeai.com/install/codex.sh | bash')
     ).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Windows' }))
 
     expect(
       screen.getByText(
-        'irm https://api.weigeai.com/install/claude-code.ps1 | iex'
+        'irm https://doc.weigeai.com/install/claude-code.ps1 | iex'
       )
     ).toBeInTheDocument()
     expect(
-      screen.getByText('irm https://api.weigeai.com/install/codex.ps1 | iex')
+      screen.getByText('irm https://doc.weigeai.com/install/codex.ps1 | iex')
     ).toBeInTheDocument()
 
     // Method 03: Manual config links point to docs site manual pages

@@ -57,8 +57,11 @@ export function ConsoleNoirHome(props: ConsoleNoirHomeProps) {
   const isAuthenticated = Boolean(props.isAuthenticated)
   const baseUrl = normalizeGatewayBaseUrl(CONSOLE_NOIR_THEME.gatewayUrl)
   const docsUrl =
-    (status?.docs_link as string | undefined) || 'https://docs.newapi.pro'
+    (status?.docs_link as string | undefined) || CONSOLE_NOIR_THEME.docsUrl
   const isExternalDocs = docsUrl.startsWith('http')
+  const sloganPrefix = t('Unified API Gateway for')
+  const sloganSuffix = t('Vast Range of AI Models')
+  const sloganSeparator = /[A-Za-z0-9]$/.test(sloganPrefix) ? ' ' : ''
 
   const renderDocsButton = () => {
     const className =
@@ -98,25 +101,26 @@ export function ConsoleNoirHome(props: ConsoleNoirHomeProps) {
       headerProps={{ showVersion: false }}
     >
       <main>
-        {/* Hero Section: Preserved Slogan + Usage-focused Interactive Console */}
+        {/* Hero Section: Preserved Single-line Slogan + Usage-focused Interactive Console */}
         <section className='relative z-10 px-6 pt-28 pb-16 md:pt-36 md:pb-24'>
-          <div className='mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10'>
-            {/* Left Column: Slogan, Usage Guide, Quick Endpoint & Actions */}
-            <div className='flex flex-col items-start text-left lg:col-span-5'>
-              <h1 className='text-[clamp(2.2rem,4vw,3.35rem)] leading-[1.12] font-bold tracking-tight'>
-                {t('Unified API Gateway for')}
-                <br />
-                {t('Vast Range of AI Models')}
-              </h1>
+          <div className='mx-auto max-w-6xl'>
+            <h1 className='mb-8 text-[clamp(1.65rem,3.2vw,2.75rem)] leading-[1.15] font-bold tracking-tight lg:whitespace-nowrap'>
+              {sloganPrefix}
+              {sloganSeparator}
+              {sloganSuffix}
+            </h1>
 
-              <p
-                className='mt-5 max-w-md text-sm leading-relaxed md:text-[15px]'
-                style={{ color: 'var(--cn-ink-2)' }}
-              >
-                {t(
-                  'Pick a client channel on the right to see the exact endpoint and config lines to change. Copy, paste your key, and start calling models immediately.'
-                )}
-              </p>
+            <div className='grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10'>
+              {/* Left Column: Methods Jump Link, Quick Endpoint & Actions */}
+              <div className='flex flex-col items-start text-left lg:col-span-5'>
+                <a
+                  href='#install-methods'
+                  className='inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4 transition-opacity hover:opacity-75 md:text-[15px]'
+                  style={{ color: 'var(--cn-ink)' }}
+                >
+                  <span>{t('Three ways to connect your clients')}</span>
+                  <ArrowRight className='size-4' aria-hidden='true' />
+                </a>
 
               {/* Live Gateway Endpoint Copy Bar */}
               <div
@@ -198,9 +202,10 @@ export function ConsoleNoirHome(props: ConsoleNoirHomeProps) {
               </div>
             </div>
 
-            {/* Right Column: Interactive Channel Config Monitor */}
-            <div className='lg:col-span-7'>
-              <ConsoleMonitor baseUrl={baseUrl} />
+              {/* Right Column: Interactive Channel Config Monitor */}
+              <div className='lg:col-span-7'>
+                <ConsoleMonitor baseUrl={baseUrl} />
+              </div>
             </div>
           </div>
         </section>
@@ -209,7 +214,10 @@ export function ConsoleNoirHome(props: ConsoleNoirHomeProps) {
         <WorkflowSection isAuthenticated={isAuthenticated} />
 
         {/* Three Client Installation Methods */}
-        <InstallMethodsSection baseUrl={baseUrl} docsUrl={docsUrl} />
+        <InstallMethodsSection
+          installBaseUrl={CONSOLE_NOIR_THEME.installBaseUrl}
+          docsUrl={docsUrl}
+        />
       </main>
     </PublicLayout>
   )

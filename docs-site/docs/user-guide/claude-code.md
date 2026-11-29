@@ -11,11 +11,11 @@
 ::: code-group
 
 ```powershell [Windows PowerShell]
-irm https://api.weigeai.com/install/claude-code.ps1 | iex
+irm https://doc.weigeai.com/install/claude-code.ps1 | iex
 ```
 
 ```bash [macOS / Linux / WSL]
-curl -fsSL https://api.weigeai.com/install/claude-code.sh | bash
+curl -fsSL https://doc.weigeai.com/install/claude-code.sh | bash
 ```
 
 :::

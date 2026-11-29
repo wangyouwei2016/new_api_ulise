@@ -32,7 +32,7 @@ CONFIG_FILE="$CODEX_HOME/config.toml"
 # 把带引号的代码行写进 config.toml。
 if [ ! -r /dev/tty ] || ! { exec 3</dev/tty; } 2>/dev/null; then
   printf '%s\n' "无法打开交互终端（/dev/tty），本脚本需要交互输入。" >&2
-  printf '%s\n' "请改用：curl -fsSL https://api.weigeai.com/install/codex.sh -o codex.sh && bash codex.sh" >&2
+  printf '%s\n' "请改用：curl -fsSL https://doc.weigeai.com/install/codex.sh -o codex.sh && bash codex.sh" >&2
   exit 1
 fi
 

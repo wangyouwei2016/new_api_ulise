@@ -31,7 +31,7 @@ import {
 } from '../data/install-methods'
 
 interface InstallMethodsSectionProps {
-  baseUrl: string
+  installBaseUrl: string
   docsUrl: string
 }
 
@@ -48,7 +48,7 @@ export function InstallMethodsSection(props: InstallMethodsSectionProps) {
   const { t } = useTranslation()
   const [platform, setPlatform] = useState<InstallPlatform>('unix')
 
-  const scripts = buildInstallScripts(props.baseUrl)
+  const scripts = buildInstallScripts(props.installBaseUrl)
   const isExternalDocs = props.docsUrl.startsWith('http')
 
   return (

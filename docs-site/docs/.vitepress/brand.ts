@@ -9,7 +9,7 @@ export const brand = {
   siteTitle: '维格智创Token站 用户指南',
   siteDescription: '维格智创Token站 用户指南、客户端接入教程、API 文档与服务政策。',
   /** 文档站公开访问域名（用于 Sitemap 与 Canonical 链接） */
-  docsOrigin: 'https://api.weigeai.com',
+  docsOrigin: 'https://doc.weigeai.com',
   /** 顶部右侧「控制台」按钮文案与跳转链接 */
   consoleLabel: '控制台',
   consoleUrl: 'https://api.weigeai.com/',

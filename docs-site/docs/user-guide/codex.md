@@ -9,11 +9,11 @@
 ::: code-group
 
 ```powershell [Windows PowerShell]
-irm https://api.weigeai.com/install/codex.ps1 | iex
+irm https://doc.weigeai.com/install/codex.ps1 | iex
 ```
 
 ```bash [macOS / Linux / WSL]
-curl -fsSL https://api.weigeai.com/install/codex.sh | bash
+curl -fsSL https://doc.weigeai.com/install/codex.sh | bash
 ```
 
 :::
