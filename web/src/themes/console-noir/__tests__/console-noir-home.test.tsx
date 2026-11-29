@@ -116,8 +116,9 @@ describe('ConsoleNoirHome theme', () => {
     render(<ConsoleNoirHome isAuthenticated={false} />, { wrapper: Wrapper })
 
     const heading = screen.getByRole('heading', { level: 1 })
-    expect(heading).toHaveTextContent('Unified API Gateway for')
-    expect(heading).toHaveTextContent('Vast Range of AI Models')
+    expect(heading).toHaveTextContent(
+      '[One-Stop] Access Top AI Models at Low Cost'
+    )
     expect(heading.querySelector('br')).toBeNull()
     expect(
       screen.getByRole('link', { name: 'Three ways to connect your clients' })

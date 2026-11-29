@@ -59,9 +59,7 @@ export function ConsoleNoirHome(props: ConsoleNoirHomeProps) {
   const docsUrl =
     (status?.docs_link as string | undefined) || CONSOLE_NOIR_THEME.docsUrl
   const isExternalDocs = docsUrl.startsWith('http')
-  const sloganPrefix = t('Unified API Gateway for')
-  const sloganSuffix = t('Vast Range of AI Models')
-  const sloganSeparator = /[A-Za-z0-9]$/.test(sloganPrefix) ? ' ' : ''
+  const heroSlogan = t('[One-Stop] Access Top AI Models at Low Cost')
 
   const renderDocsButton = () => {
     const className =
@@ -105,9 +103,7 @@ export function ConsoleNoirHome(props: ConsoleNoirHomeProps) {
         <section className='relative z-10 px-6 pt-28 pb-16 md:pt-36 md:pb-24'>
           <div className='mx-auto max-w-6xl'>
             <h1 className='mb-8 text-[clamp(1.65rem,3.2vw,2.75rem)] leading-[1.15] font-bold tracking-tight lg:whitespace-nowrap'>
-              {sloganPrefix}
-              {sloganSeparator}
-              {sloganSuffix}
+              {heroSlogan}
             </h1>
 
             <div className='grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10'>
