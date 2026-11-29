@@ -5,12 +5,13 @@ CLAUDE_BASE_URL="https://api.weigeai.com"
 CLAUDE_CODE_PKG="@anthropic-ai/claude-code"
 MIN_NODE_MAJOR=22
 INSTALL_NODE_VERSION="lts/*"
+FALLBACK_NODE_VERSIONS="lts/krypton lts/jod"
 NVM_INSTALL_URL="https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh"
 TARGET_USER="${SUDO_USER:-$(id -un)}"
 TARGET_HOME="$HOME"
 TARGET_SHELL="${SHELL:-/bin/bash}"
 
-if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
+if [ -n "${SUDO_USER:-}" ] && [ "$TARGET_USER" != "root" ]; then
   if command -v getent >/dev/null 2>&1; then
     TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
     TARGET_SHELL="$(getent passwd "$TARGET_USER" | cut -d: -f7)"
@@ -210,6 +211,46 @@ EOF
   fix_target_ownership "$rc_file"
 }
 
+install_compatible_node_via_nvm() {
+  local candidate installed_ver probe_err selected=""
+  local last_err=""
+  for candidate in "$INSTALL_NODE_VERSION" $FALLBACK_NODE_VERSIONS; do
+    say "正在安装 Node.js ($candidate)..."
+    if nvm install "$candidate" && nvm use "$candidate" >/dev/null 2>&1; then
+      if probe_err="$(node -v 2>&1)" && npm -v >/dev/null 2>&1; then
+        selected="$candidate"
+        say "已验证 Node.js 可正常运行：$probe_err"
+        break
+      fi
+      last_err="$probe_err"
+      say "检测到 Node.js ($candidate) 在当前系统无法运行，正在清理并尝试兼容的 LTS 版本..."
+      installed_ver="$(nvm version "$candidate" 2>/dev/null || true)"
+      nvm deactivate >/dev/null 2>&1 || true
+      if [ -n "$installed_ver" ] && [ "$installed_ver" != "none" ] && [ "$installed_ver" != "system" ] && [ "$installed_ver" != "N/A" ]; then
+        nvm uninstall "$installed_ver" >/dev/null 2>&1 || true
+      fi
+    else
+      say "安装 Node.js ($candidate) 失败，正在尝试兼容的 LTS 版本..."
+    fi
+  done
+
+  if [ -z "$selected" ]; then
+    say "未能安装可在当前系统运行的 Node.js ${MIN_NODE_MAJOR}+ LTS。"
+    if [ -n "$last_err" ]; then
+      say "错误信息：$last_err"
+      case "$last_err" in
+        *libatomic.so.1*)
+          say "提示：请先安装系统依赖 libatomic1（例如 Debian/Ubuntu：sudo apt-get install -y libatomic1；RHEL/CentOS：sudo dnf install -y libatomic），然后重新运行本脚本。"
+          ;;
+      esac
+    fi
+    exit 1
+  fi
+
+  nvm alias default "$selected"
+  nvm use default
+}
+
 auto_install_node_via_nvm() {
   local rc_file="$1"
   if ! command -v curl >/dev/null 2>&1; then
@@ -219,7 +260,7 @@ auto_install_node_via_nvm() {
 
   if [ "$(id -u)" -eq 0 ] && [ "$TARGET_USER" != "root" ]; then
     say "正在为 $TARGET_USER 安装 nvm..."
-    run_target_bash "set -e; export NVM_DIR=\"\$HOME/.nvm\"; if [ ! -s \"\$NVM_DIR/nvm.sh\" ]; then curl -fsSL $(shell_quote "$NVM_INSTALL_URL") | bash; fi; . \"\$NVM_DIR/nvm.sh\"; nvm install $(shell_quote "$INSTALL_NODE_VERSION"); nvm alias default $(shell_quote "$INSTALL_NODE_VERSION"); nvm use default"
+    run_target_bash "set -e; export NVM_DIR=\"\$HOME/.nvm\"; if [ ! -s \"\$NVM_DIR/nvm.sh\" ]; then curl -fsSL $(shell_quote "$NVM_INSTALL_URL") | bash; fi; . \"\$NVM_DIR/nvm.sh\"; selected=''; last_err=''; for candidate in $(shell_quote "$INSTALL_NODE_VERSION") $FALLBACK_NODE_VERSIONS; do if nvm install \"\$candidate\" && nvm use \"\$candidate\" >/dev/null 2>&1; then if probe_err=\"\$(node -v 2>&1)\" && npm -v >/dev/null 2>&1; then selected=\"\$candidate\"; break; fi; last_err=\"\$probe_err\"; installed_ver=\"\$(nvm version \"\$candidate\" 2>/dev/null || true)\"; nvm deactivate >/dev/null 2>&1 || true; if [ -n \"\$installed_ver\" ] && [ \"\$installed_ver\" != \"none\" ] && [ \"\$installed_ver\" != \"system\" ] && [ \"\$installed_ver\" != \"N/A\" ]; then nvm uninstall \"\$installed_ver\" >/dev/null 2>&1 || true; fi; fi; done; if [ -z \"\$selected\" ]; then printf '%s\\n' \"未能安装可在当前系统运行的 Node.js ${MIN_NODE_MAJOR}+ LTS：\${last_err}\" >&2; exit 1; fi; nvm alias default \"\$selected\"; nvm use default"
     ensure_nvm_loaded
     ensure_nvm_init_in_rc "$rc_file"
     return
@@ -236,10 +277,7 @@ auto_install_node_via_nvm() {
     exit 1
   fi
 
-  say "正在安装稳定版 Node.js LTS..."
-  nvm install "$INSTALL_NODE_VERSION"
-  nvm alias default "$INSTALL_NODE_VERSION"
-  nvm use default
+  install_compatible_node_via_nvm
   ensure_nvm_init_in_rc "$rc_file"
 }
 
